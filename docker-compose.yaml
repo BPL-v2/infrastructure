@@ -114,14 +114,47 @@ services:
       backend:
         condition: service_healthy
 
+  # TimescaleDB plus pgBackRest (see pgbackrest/ and backup/README.md). Every
+  # finished WAL segment is pushed to Backblaze B2; base backups run from cron.
   db:
-    image: timescale/timescaledb:2.20.3-pg17
+    build:
+      context: ./pgbackrest
+      args:
+        TIMESCALEDB_TAG: 2.20.3-pg17
+    image: bpl-db:2.20.3-pg17-pgbackrest
     container_name: db
     restart: always
+    # Required for archive-async: pgBackRest's background push process is
+    # orphaned and reparented to PID 1. If Postgres is PID 1 it treats a failed
+    # push (e.g. B2 unreachable) as a crashed backend and restarts the server.
+    init: true
+    command:
+      - postgres
+      - -c
+      - archive_mode=on
+      - -c
+      - archive_command=pgbackrest --stanza=bpl archive-push %p
+      # Push a WAL segment at least every 5 minutes even when writes are low,
+      # which bounds the data lost in a total loss of the server.
+      - -c
+      - archive_timeout=300
+      # Fewer checkpoints and compressed full-page images: during events about
+      # 40% of the WAL was full-page images with the 5 min default, and every
+      # WAL byte is uploaded to B2. Crash recovery may take up to ~a minute.
+      - -c
+      - checkpoint_timeout=15min
+      - -c
+      - max_wal_size=4GB
+      - -c
+      - wal_compression=zstd
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
       - db_data:/var/lib/postgresql/data
+      # Directory mount, so edits to the config apply without recreating the container.
+      - ./pgbackrest/conf:/etc/pgbackrest:ro
+      - pgbackrest_spool:/var/spool/pgbackrest
+      - pgbackrest_log:/var/log/pgbackrest
     environment:
       - PGUSER=${POSTGRES_USER}
       - PGPASSWORD=${POSTGRES_PASSWORD}
@@ -274,6 +307,8 @@ services:
 
 volumes:
   db_data:
+  pgbackrest_spool:
+  pgbackrest_log:
   prometheus_data:
   loki_data:
   grafana_data:
