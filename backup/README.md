@@ -53,9 +53,9 @@ promoted hourly -> daily -> weekly).
 ## Cron
 
 ```cron
-0 * * * * /home/liberatorist/deployment-server/backup/backup.sh hourly
-0 0 * * * /home/liberatorist/deployment-server/backup/backup.sh daily
-5 0 * * 0 /home/liberatorist/deployment-server/backup/backup.sh weekly
+0 * * * * /home/bpl-user/deployment-server/backup/backup.sh hourly
+0 0 * * * /home/bpl-user/deployment-server/backup/backup.sh daily
+5 0 * * 0 /home/bpl-user/deployment-server/backup/backup.sh weekly
 ```
 
 Weekly is offset to 00:05 so the day's `daily` promotion finishes first.
@@ -143,8 +143,8 @@ retention that is roughly 17 GB between events and 25–30 GB at most.
 ### Schedule
 
 ```cron
-30 2 * * 0   /home/liberatorist/deployment-server/backup/pgbackrest.sh full >> /home/liberatorist/backups/pgbackrest.log 2>&1
-30 2 * * 1-6 /home/liberatorist/deployment-server/backup/pgbackrest.sh diff >> /home/liberatorist/backups/pgbackrest.log 2>&1
+30 2 * * 0   /home/bpl-user/deployment-server/backup/pgbackrest.sh full >> /home/bpl-user/backups/pgbackrest.log 2>&1
+30 2 * * 1-6 /home/bpl-user/deployment-server/backup/pgbackrest.sh diff >> /home/bpl-user/backups/pgbackrest.log 2>&1
 ```
 
 Weekly full, daily differential (only what changed since the last full),
