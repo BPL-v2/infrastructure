@@ -77,6 +77,14 @@ VITE_BACKEND_URL=http://localhost/api                   # used for making reques
 
 # watchtower
 WATCHTOWER_NOTIFICATION_URL=dummy                       # webhook url for watchtower notifications
+
+# pgbackrest (db backups to Backblaze B2, see backup/README.md; not needed locally)
+PGBACKREST_REPO1_S3_BUCKET=dummy                        # B2 bucket
+PGBACKREST_REPO1_S3_ENDPOINT=dummy                      # e.g. s3.eu-central-003.backblazeb2.com
+PGBACKREST_REPO1_S3_REGION=dummy                        # e.g. eu-central-003
+PGBACKREST_REPO1_S3_KEY=dummy                           # B2 application keyID
+PGBACKREST_REPO1_S3_KEY_SECRET=dummy                    # B2 application key
+PGBACKREST_REPO1_CIPHER_PASS=dummy                      # backup encryption passphrase
 " > local/.env
 
 ```
