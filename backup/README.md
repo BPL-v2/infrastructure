@@ -152,6 +152,26 @@ offset from the hourly `pg_dump` at :00. Each backup expires what falls out of
 retention. Detailed logs are in the `pgbackrest_log` volume
 (`docker exec db ls /var/log/pgbackrest`).
 
+### Monitoring
+
+`pgbackrest-exporter` (compose service) runs `pgbackrest info` every 10 minutes
+and exposes the repository state to Prometheus (job `pgbackrest-exporter`).
+It only reads the repository and gets just the `PGBACKREST_*` variables.
+WAL archiving itself is covered by the `pg_stat_archiver_*` metrics from
+postgres-exporter.
+
+Import `grafana-dashboards/Database backups (pgBackRest).json` in Grafana
+(Dashboards -> New -> Import, select the Prometheus data source). It shows:
+
+- repository status (red on any error, also when B2 is unreachable)
+- time since the last full backup and since the last backup of any type
+  (red after 9 days / 30 hours)
+- time since the last archived WAL segment and failed WAL pushes in 24 h
+- stored sizes, number of backups, whether a WAL range for PITR exists
+- WAL segments per hour, backup sizes and durations over time
+
+There are no alerts yet: check the dashboard, especially before and during events.
+
 ### Restore
 
 Restore the production database in place (latest state, or `--type=time`):

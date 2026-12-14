@@ -270,6 +270,28 @@ services:
     networks:
       - network
 
+  # Exposes the state of the pgBackRest repository in B2 (backup ages, sizes,
+  # WAL archive status) on :9854, from `pgbackrest info` every 10 minutes.
+  # Only reads the repository; gets just the PGBACKREST_* variables, not .env.
+  pgbackrest-exporter:
+    image: woblerr/pgbackrest_exporter:v0.25.0
+    container_name: pgbackrest-exporter
+    restart: unless-stopped
+    environment:
+      # The image keeps its binary in /etc/pgbackrest, so the config is mounted elsewhere.
+      - PGBACKREST_CONFIG=/etc/bpl-pgbackrest/pgbackrest.conf
+      - PGBACKREST_LOG_LEVEL_FILE=off
+      - PGBACKREST_REPO1_S3_BUCKET=${PGBACKREST_REPO1_S3_BUCKET}
+      - PGBACKREST_REPO1_S3_ENDPOINT=${PGBACKREST_REPO1_S3_ENDPOINT}
+      - PGBACKREST_REPO1_S3_REGION=${PGBACKREST_REPO1_S3_REGION}
+      - PGBACKREST_REPO1_S3_KEY=${PGBACKREST_REPO1_S3_KEY}
+      - PGBACKREST_REPO1_S3_KEY_SECRET=${PGBACKREST_REPO1_S3_KEY_SECRET}
+      - PGBACKREST_REPO1_CIPHER_PASS=${PGBACKREST_REPO1_CIPHER_PASS}
+    volumes:
+      - ./pgbackrest/conf:/etc/bpl-pgbackrest:ro
+    networks:
+      - network
+
   # Exposes topic offsets and consumer-group lag (kafka_consumergroup_lag) on :9308.
   kafka-exporter:
     image: danielqsj/kafka-exporter:v1.9.0
